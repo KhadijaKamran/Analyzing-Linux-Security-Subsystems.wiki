@@ -17,3 +17,6 @@ The hooks can be viewed as falling into two major categories: hooks that are use
 
 ## 18-06-20234
 
+int security_inode_alloc(struct [inode](https://docs.kernel.org/core-api/kernel-api.html#c.security_inode_alloc) *inode)[¶](https://docs.kernel.org/core-api/kernel-api.html#c.security_inode_alloc)
+
+https://docs.kernel.org/core-api/kernel-api.html#security-framework
