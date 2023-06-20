@@ -40,6 +40,7 @@ Move to the syzkaller directory using `cd syzkaller` and run the `make` command.
 
 On running make command, the terminal displays an output log, gets stuck for a few minutes and then closes the terminal. It also keeps my machine stuck.
 
+I have tried to run the syz-env script in tools folder. It initiates a new env from where I don't know how to run the make command.
 
 ***
 
