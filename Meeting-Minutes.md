@@ -10,7 +10,7 @@
 
 * Implement syzcaller
 
-#  20 06 20223
+#  20-06-20223
 
 * https://git.kernel.org/pub/scm/linux/kernel/git/pcmoore/lsm.git
 
