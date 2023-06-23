@@ -1,3 +1,32 @@
+#  06-06.2023
+
+* https://security.googleblog.com/2023/05/introducing-new-way-to-buzz-for-ebpf.html
+Introducing a new way to buzz for eBPF vulnerabilities
+
+Juan José López Jaimez, Security Researcher and Meador Inge, Security Engineer Today, we are announcing Buzzer , a new eBPF Fuzzing framewor...
+
+* https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=71b547f561247897a0a14f3082730156c0533fed
+
+* kernel/git/torvalds/linux.git - Linux kernel source tree
+
+* As promised, here is a link to my SELinux release notes for Linux
+v5.10 which added a tracepoint for SELinux access denials:
+
+* https://www.paul-moore.com/blog/d/2020/12/linux_v510.html
+
+* I also mentioned I would send a pointer to the LSM hook definitions,
+you can find the hooks in the "security/security.c" file.  As a
+general rule, the LSM hook function names all start with "security_"
+(e.g. security_ptrace_traceme(...)) and end up calling into the
+individual LSMs (e.g. SELinux, Landlock, etc.) by calling either the
+call_int_hook(...) or call_void_hook(...) macros.
+
+* For reference, the comment blocks at the top of each function
+definition follow the kernel-doc/kdoc specification which can be found
+here:
+
+* https://www.kernel.org/doc/html/latest/doc-guide/kernel-doc.html#function-documentation
+
 #  13-06-2023
 
 * Select the type of hook you want to look at. Filesystem or security or networking. 
