@@ -1,4 +1,4 @@
-#  06-06.2023
+#  06-06-2023
 
 * https://security.googleblog.com/2023/05/introducing-new-way-to-buzz-for-ebpf.html
 Introducing a new way to buzz for eBPF vulnerabilities
