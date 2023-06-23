@@ -1,18 +1,98 @@
 # What are credential hooks?
 
-* Credential hooks in Linux refer to mechanisms or functions within the Linux Kernel that allow for the management and manipulation of credentials associated with processes, threads, and other system objects. Credentials in Linux represent the security attributes and privileges assigned to a particular entity, such as a user or a process. These credentials determine the access rights and permissions of the entity when interacting with system resources.
+* Credential hooks, also known as security hooks or LSM hooks, are mechanisms used in Linux kernel security modules (LSMs) to intercept and control operations related to user credentials.
 
-   The credential hooks provide a way to access, modify, or override the credentials associated with various objects in the system. They allow for fine-grained control over security checks and access control decisions based on the credentials of the entities involved. 
+* In the Linux kernel, user credentials (struct cred) represent the identity and privileges associated with a process. Different security modules, such as SELinux, AppArmor, and Smack, can define credential hooks to enforce security policies and perform additional checks and modifications on user credentials during various operations.
+
+* When a specific event or operation related to credentials occurs, such as credential allocation, credential transfer, or credential freeing, the corresponding credential hook function defined by a security module is invoked. These hooks allow the security module to inspect, modify, or deny the operation based on its specific policies and rules.
+
+* By using credential hooks, security modules can augment the kernel's default behavior and enforce fine-grained security policies tailored to their specific requirements. These hooks provide a modular and flexible framework for integrating different security mechanisms into the Linux kernel.
 
 * Tried reading from this link but did not understand much:
   https://www.kernel.org/doc/html/latest/security/credentials.html
 
+## Credential hooks in security/security.c
+
+ * Looking for regex (* _security) to find how grep commands work
+  `grep "security_" security/security.c | grep "_cred"`
+
+   1. int security_bprm_creds_for_exec(struct linux_binprm *bprm)
+
+   2. int security_bprm_creds_from_file(struct linux_binprm *bprm, struct file *file)
+
+   3. void security_bprm_committing_creds(struct linux_binprm *bprm)
+
+   4. void security_bprm_committed_creds(struct linux_binprm *bprm)
+
+   5. int security_cred_alloc_blank(struct cred *cred, gfp_t gfp)
+
+   6. void security_cred_free(struct cred *cred)
+
+   7. int security_prepare_creds(struct cred *new, const struct cred *old, gfp_t gfp)
+
+   8. void security_transfer_creds(struct cred *new, const struct cred *old)
+
+   9. int security_post_notification(const struct cred *w_cred,
+
+   10. int security_uring_override_creds(const struct cred *new)
+
+
+
 # security_cred_alloc_blank()
 * Allocate the min memory to allow cred_transfer
-if -1 is true
+## Understand the implementation
+## Arguments explanation
 
-Looking for regex (* _security) to find how grep commands work
-`grep "security_" security/security.c | grep "_cred"`
+
+
+## LSMs which registered cred_alloc_blank hook
+
+* Now that we know we are looking for LSMs which registered a "capget" hook, let's search through the code using "grep" and "find".  We know that a LSM must use the LSM_HOOK_INIT(...) macro to register a hook implementation, so let's use this command line to see what we can find:
+
+* `grep "LSM_HOOK_INIT" $(find security/ -type f) | grep "cred_alloc_blank"`
+
+  `security/apparmor/lsm.c:	LSM_HOOK_INIT(cred_alloc_blank, apparmor_cred_alloc_blank),`
+
+  `security/smack/smack_lsm.c:	LSM_HOOK_INIT(cred_alloc_blank, smack_cred_alloc_blank),`
+
+## Apparmor cred_alloc_blank
+   
+   * security/apparmor/lsm.c
+
+   * allocate the apparmor part of blank credentials
+
+      `static int apparmor_cred_alloc_blank(struct cred *cred, gfp_t gfp)`
+     
+      `{`
+	
+        `set_cred_label(cred, NULL);`
+	
+        `return 0;`
+
+      `}`
+
+   * The function apparmor_cred_alloc_blank takes two parameters: a pointer to a struct cred object called cred and a gfp_t value called gfp, which represents the allocation flags.
+
+   * The function begins by calling the set_cred_label function, passing cred and NULL as arguments. The purpose of this function is to set the label of the credentials to NULL, effectively clearing any AppArmor-related information associated with the credentials.
+
+   * After setting the credentials label, the function returns 0 to indicate successful allocation of the AppArmor part of the credentials.
+
+## Smack cred_alloc_blank
+   * security/smack/smack_lsm.c
+
+     `static int smack_cred_alloc_blank(struct cred *cred, gfp_t gfp)`
+
+     `{`
+
+	     `init_task_smack(smack_cred(cred), NULL, NULL);`
+
+	     `return 0;`
+
+     `}`
+
+
+
+
 
 # security_capget(...) 
 
