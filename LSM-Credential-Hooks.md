@@ -40,39 +40,43 @@
 
 # security_cred_alloc_blank()
 * Allocate the min memory to allow cred_transfer
-* Step 1: Call lsm_cred_alloc. 
-
+* Step 1: 
+     ```
+     Call lsm_cred_alloc. 
      if(blob_sizes.lbs_cred == 0) 
-
          cred.security=NULL_success :) 
-
      else 
-
          cred.security=kzalloc() if evaluates to NULL then unsuccessful :(
-
          else successful :)
+     ```
 
   Successful if correctly allocated.
 
   Now cred.security is filled with null or memory alloc
 
 * Step 2:  
-      if Step 1 is successful Job Done :+1: 
-
-      and if not Job Done :-1: 
-
+      
+```
+      if Step 1 is successful Job Done yayy
+      and if not Job Done nayy      
       call cred_alloc_blank LSM framework hook implementation
+```
+
 * Step 3:
+```
       in cred_alloc_blank hook
-
       set cred label to NULL
+```
+
 * Step-4:
+```
       if Step 1 is successful Job Done :+1: 
-
       and if not Job Done :-1:   
-
       call security_cred_free() credential hook
+```
+
 * Step-5:
+
       if Step-4 success then return **0** else return **-ENOMEM**
          
 
@@ -117,18 +121,20 @@ The function first calls lsm_cred_alloc(cred, gfp) to allocate the credential bl
 ## LSMs which registered cred_alloc_blank hook
 
 * Now that we know we are looking for LSMs which registered a "cred_alloc_blank" hook, let's search through the code using "grep" and "find".  We know that a LSM must use the LSM_HOOK_INIT(...) macro to register a hook implementation, so let's use this command line to see what we can find:
+```
+  grep "LSM_HOOK_INIT" $(find security/ -type f) | grep "cred_alloc_blank"
 
-* `grep "LSM_HOOK_INIT" $(find security/ -type f) | grep "cred_alloc_blank"`
+  security/apparmor/lsm.c:	LSM_HOOK_INIT(cred_alloc_blank, apparmor_cred_alloc_blank),
 
-  `security/apparmor/lsm.c:	LSM_HOOK_INIT(cred_alloc_blank, apparmor_cred_alloc_blank),`
-
-  `security/smack/smack_lsm.c:	LSM_HOOK_INIT(cred_alloc_blank, smack_cred_alloc_blank),`
+  security/smack/smack_lsm.c:	LSM_HOOK_INIT(cred_alloc_blank, smack_cred_alloc_blank)
+```
 
 ## Apparmor cred_alloc_blank
    
    * security/apparmor/lsm.c
 
    * allocate the apparmor part of blank credentials
+```
 
       `static int apparmor_cred_alloc_blank(struct cred *cred, gfp_t gfp)`
      
@@ -139,6 +145,7 @@ The function first calls lsm_cred_alloc(cred, gfp) to allocate the credential bl
         `return 0;`
 
       `}`
+```
 
    * The function apparmor_cred_alloc_blank takes two parameters: a pointer to a struct cred object called cred and a gfp_t value called gfp, which represents the allocation flags.
 
