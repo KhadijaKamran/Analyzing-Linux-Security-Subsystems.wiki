@@ -36,10 +36,9 @@
 
    10. int security_uring_override_creds(const struct cred *new)
 
-# security_cred_alloc()
+# security_cred_alloc_blank()
 
-
-
+https://github.com/KhadijaKamran/Analyzing-Linux-Security-Subsystems/wiki/cred_alloc_blank(...)
 
 # security_capget(...) 
 
