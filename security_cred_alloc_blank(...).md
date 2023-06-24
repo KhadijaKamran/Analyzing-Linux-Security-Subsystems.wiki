@@ -1,4 +1,8 @@
 # security_cred_alloc_blank()
+* As far as the security_cred_alloc_blank(...) hook is concerned, are there any specific questions about the hook, or are you in general trying to understand to hook a bit better?  The cred_alloc_blank hook is what I would call a "lifecycle hook" in that it doesn't exist to enforce any access controls, it exists simply to allow the LSMs to perform any memory allocations that may be needed when a new cred structure is created.  This is necessary as memory allocations in the kernel can block, and in some code paths one must not​ block; this hook allows LSMs that need to perform memory allocations for new cred structs the ability to perform the allocation when it is safe to block. 
+
+- Paul
+
 * Allocate the min memory to allow cred_transfer
 * Step 1: 
      ```
