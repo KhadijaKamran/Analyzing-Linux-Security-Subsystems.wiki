@@ -40,3 +40,4 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * Syzkaller
 * cap_get check
 * annum forms
+* blogs x 2
