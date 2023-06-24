@@ -43,6 +43,7 @@
 
 # security_capget(...) 
 * https://github.com/LinuxSecurityModule/kernel/blob/stable-6.4/security/security.c#L896
+* https://github.com/KhadijaKamran/Analyzing-Linux-Security-Subsystems/wiki/security_capget(...)
 
 
 
