@@ -36,8 +36,8 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * Understood the hook and documented everything
 * Sent an email reply to Paul
 
-## 25-06-2023
-* Syzkaller
-* cap_get check
-* annum forms
-* blogs x 2
+## 26-06-2023 | Monday
+* Syzkaller make works and its documentation
+
+## 27-06-2023 | Tuesday
+* Prepared for the meeting
