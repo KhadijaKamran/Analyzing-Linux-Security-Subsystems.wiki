@@ -56,6 +56,8 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * Syzkaller or dubious ownership error or vcs stamping error
 * how can I reconfigure and rename at the same time
 * updating my next branch gives nothing
+* blog post
+* research work
 
 ## To do list
 * A blog about outreachy application
