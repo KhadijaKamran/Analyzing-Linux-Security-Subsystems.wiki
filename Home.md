@@ -44,7 +44,7 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * Understood Paul's reply
 * Developed a better understanding of cred_alloc_blank
 
-## 28-06-2023 
+## 28-06-2023 | Wednesday 
 ### Points to discuss in our meeting today
 * What are credentials
 * Credential Hooks - lsm git cloned and found 10 hooks
