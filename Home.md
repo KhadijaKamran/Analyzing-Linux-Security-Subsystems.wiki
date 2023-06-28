@@ -41,3 +41,24 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 
 ## 27-06-2023 | Tuesday
 * Prepared for the meeting
+* Understood Paul's reply
+* Developed a better understanding of cred_alloc_blank
+
+## 28-06-2023 
+### Points to discuss in our meeting today
+* What are credentials
+* Credential Hooks - lsm git cloned and found 10 hooks
+* Go through the code step by step
+   * is security_ the hook or cred_ the hook 
+   * LSM lsm blob size for cred struct
+   * cred->security vs cred->label
+   * spinning vs blocking
+* Syzkaller or dubious ownership error or vcs stamping error
+* how can I reconfigure and rename at the same time
+
+
+## To do list
+* A blog about outreachy application
+* A blog about Linux application and setting basics up
+* A blog about my project
+
