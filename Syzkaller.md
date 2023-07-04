@@ -65,6 +65,11 @@ error obtaining VCS status: exit status 128
 	Use -buildvcs=false to disable VCS stamping.
 make: *** [Makefile:155: descriptions] Error 1
 
+### It works
+So I run the `git config --global --add safe.directory /syzkaller/gopath/src/github.com/google/syzkaller` and the make command works yayyyy.
+
+Here is the output log
+![image](https://github.com/KhadijaKamran/Analyzing-Linux-Security-Subsystems/assets/46638501/ce292b92-3241-42dd-b302-95bc90b7fb82)
 
 
 ***
