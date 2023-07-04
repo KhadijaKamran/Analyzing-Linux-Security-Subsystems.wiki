@@ -63,4 +63,10 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * A blog about outreachy application
 * A blog about Linux application and setting basics up
 * A blog about my project
+* A blog about mutt
+
+## 04-07-2023| Tuesday
+* Write blog x 1 
+* Syzkaller
+* Change to constant - run and check
 
