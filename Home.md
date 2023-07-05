@@ -66,7 +66,11 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * A blog about mutt
 
 ## 04-07-2023| Tuesday
-* Write blog x 1 
+* Write blog x 1 (Anlyzing linux kernel security subsystems)
+
+## 05-07-2023 | Wednesday
+* Edited the blog 
 * Syzkaller
 * Change to constant - run and check
+
 
