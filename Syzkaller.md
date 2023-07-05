@@ -74,6 +74,36 @@ Here is the output log
 
 ***
 
+# configurations in the .config file
+
+https://github.com/google/syzkaller/blob/master/docs/linux/kernel_configs.md
+
+Configured all apart from the following:
+
+* CONFIG_DEBUG_INFO=y
+* CONFIG_REFCOUNT_FULL=y
+
+## Change the configuration name 
+
+Yes, you can change the name of the configured kernel when building the Linux kernel. The kernel name is typically determined by the EXTRAVERSION variable in the kernel's Makefile. By modifying this variable, you can customize the name of the resulting kernel.
+Inside the Makefile, look for the line that defines the EXTRAVERSION variable. It usually appears near the top of the file. By default, it is set to an empty string (EXTRAVERSION = ).
+
+Assign a custom name to the EXTRAVERSION variable. For example, you can set it to a specific name or a combination of letters, numbers, and symbols. For instance:
+
+make
+Copy code
+EXTRAVERSION = -mycustomkernel
+Save the changes to the Makefile and exit the text editor.
+To change the name of the configured kernel, follow these steps:
+
+Open a terminal and navigate to the directory where you have the Linux kernel source code.
+
+Locate the Makefile in the kernel source code directory. Use a text editor to open the Makefile. For example:
+
+
+
+
+
 Following link provide the generic instructions on how to setup Linux Kernel fuzzing using syzkaller:
 https://github.com/google/syzkaller/blob/master/docs/linux/setup.md#install
 
