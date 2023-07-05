@@ -61,9 +61,8 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 
 ## To do list
 * A blog about outreachy application
-* A blog about Linux application and setting basics up
-* A blog about my project
-* A blog about mutt
+* A blog about Linux application and setting basics up and about mutt
+* task kill
 
 ## 04-07-2023| Tuesday
 * Write blog x 1 (Anlyzing linux kernel security subsystems)
