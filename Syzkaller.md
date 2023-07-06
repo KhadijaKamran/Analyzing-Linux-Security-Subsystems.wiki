@@ -100,6 +100,9 @@ Open a terminal and navigate to the directory where you have the Linux kernel so
 
 Locate the Makefile in the kernel source code directory. Use a text editor to open the Makefile. For example:
 
+## make the kernel
+After the configuration when I run make -j7, I get warnings and error. After using sudo su,
+
 
 
 
