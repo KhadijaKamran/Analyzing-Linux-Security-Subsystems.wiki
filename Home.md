@@ -70,6 +70,13 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 ## 05-07-2023 | Wednesday
 * Edited the blog 
 * Syzkaller
+
+## 06-07-2023 | Thursday
+* Edited the blog and simplified it
+* Syzkaller created an issue for the error at configuring the kernel
+
+## 07-07-2023 | Friday
+* Published the blog - https://khadija498.wordpress.com/2023/07/07/analyzing-linux-kernel-security-subsystems-a-beginners-guide/
 * Change to constant - run and check
 
 
