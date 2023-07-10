@@ -59,11 +59,6 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * blog post
 * research work
 
-## To do list
-* A blog about outreachy application
-* A blog about Linux application and setting basics up and about mutt
-* task kill
-
 ## 04-07-2023| Tuesday
 * Write blog x 1 (Anlyzing linux kernel security subsystems)
 
@@ -79,4 +74,10 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * Published the blog - https://khadija498.wordpress.com/2023/07/07/analyzing-linux-kernel-security-subsystems-a-beginners-guide/
 * Change to constant - run and check
 
+## To do list
+* security_task_kill
+* syzkaller
+* security_capget change target to const
+* A blog about outreachy application
+* A blog about Linux application and setting basics up and about mutt
 
