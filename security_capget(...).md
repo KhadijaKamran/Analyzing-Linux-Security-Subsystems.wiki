@@ -66,7 +66,7 @@ int cap_capget(struct task_struct *target, kernel_cap_t *effective,
 
 ... and it looks like our initial theory of the "effective", "inheritable", and "permitted" arguments returning the capability information of the "target" task is correct.  This means that we can't mark "effective", "inheritable", or "permitted" as "const" since they are changing, but we may be able to mark the first argument "target" as "const" since we shouldn't be changing it in the LSM hook.  The next step would be to make the change and recompile the kernel to ensure that there wasn't a const/non-const mismatch in the changes, and keep updating the kernel until either all of the compilation problems have been resolved, or we run into an issue that prevents us from marking the first argument as "const".
 
-## Check the changes and compile them
+## Target Parameter to Constant
 * Download kernel from the link https://github.com/LinuxSecurityModule/kernel/tree/main 
 * make menuconfig
 * make command took forever... still running
