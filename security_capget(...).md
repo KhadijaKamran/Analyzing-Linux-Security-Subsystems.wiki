@@ -69,5 +69,23 @@ int cap_capget(struct task_struct *target, kernel_cap_t *effective,
 ## Target Parameter to Constant
 * Download kernel from the link https://github.com/LinuxSecurityModule/kernel/tree/main 
 * make menuconfig
-* make command took forever... still running
+* make command took forever
+* changed target to const and run `make security/` to find the error in security/security.c
+* Also made changes in include/linux/security.h 
+* Run the `make security\` command again
 
+```
+security/security.c: In function ‘security_capget’:
+security/security.c:901:41: warning: passing argument 1 of ‘P->hook.capget’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  901 |         return call_int_hook(capget, 0, target,
+      |                                         ^~~~~~
+security/security.c:779:43: note: in definition of macro ‘call_int_hook’
+  779 |                         RC = P->hook.FUNC(__VA_ARGS__);         \
+      |                                           ^~~~~~~~~~~
+security/security.c:901:41: note: expected ‘struct task_struct *’ but argument is of type ‘const struct task_struct *’
+  901 |         return call_int_hook(capget, 0, target,
+      |                                         ^~~~~~
+security/security.c:779:43: note: in definition of macro ‘call_int_hook’
+  779 |                         RC = P->hook.FUNC(__VA_ARGS__);         \
+      |                                           ^~~~~~~~~~~
+```
