@@ -71,3 +71,5 @@ These might be a good place to start for the "credential" hooks:
 * Check when the task_struct is being passed because it is not needed in there. Only a few parameters are required from the task_truct so why pass the whole struct. It can cause security issues and give extra privilege eg "cap_safe_nice() in commoncap.c"
   * Add the parameters to documentation and send a patch 
 * Specific error values like EPEM (look at the whole list) instead of something generic when returning errors in hooks
+* Check for missing documentation
+
