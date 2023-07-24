@@ -1,9 +1,5 @@
-function we see the following function declaration:
-
-int security_capget(struct task_struct *target, kernel_cap_t *effective, kernel_cap_t *inheritable, kernel_cap_t *permitted);
-
-... and if we read the comment block in security/security.c where the function is defined we see the following:
-
+## Function Definition
+```
 /**
  * security_capget() - Get the capability sets for a process
  * @target: target process
@@ -18,15 +14,26 @@ int security_capget(struct task_struct *target, kernel_cap_t *effective, kernel_
  *
  * Return: Returns 0 if the capability sets were successfully obtained.
  */
+int security_capget(const struct task_struct *target,
+		    kernel_cap_t *effective,
+		    kernel_cap_t *inheritable,
+		    kernel_cap_t *permitted)
+{
+	return call_int_hook(capget, 0, target,
+			     effective, inheritable, permitted);
+}
+```
 
-... which makes me believe that the first parameter to the function "target" is queried for the capabilities of the task and the different capability sets are returned to the LSM hook caller in the "effective", "inheritable", and "permitted" arguments.  However, let's check to make sure that is what is really happening.
+The first parameter to the function "target" is queried for the capabilities of the task and the different capability sets are returned to the LSM hook caller in the "effective", "inheritable", and "permitted" arguments.  However, let's check to make sure that is what is really happening.
 
 If we look at the LSM hook definition in security/security.c we call that it calls the "capget" hook of each LSM that registers a hook implementation for that LSM hook.  We know this because the first argument to the "call_int_hook(...)" call made in security_capget() is the name of the hook:
 
-`int security_capget(...)`
-`{`
-      `return call_int_hook(capget, 0, target,effective, inheritable, permitted);`
-`}`
+```
+int security_capget(...)
+{
+      return call_int_hook(capget, 0, target,effective, inheritable, permitted);
+}
+```
 
 Now that we know we are looking for LSMs which registered a "capget" hook, let's search through the code using "grep" and "find".  We know that a LSM must use the LSM_HOOK_INIT(...) macro to register a hook implementation, so let's use this command line to see what we can find:
 
@@ -36,9 +43,11 @@ security/apparmor/lsm.c:        LSM_HOOK_INIT(capget, apparmor_capget),
 security/selinux/hooks.c:       LSM_HOOK_INIT(capget, selinux_capget),
 security/commoncap.c:   LSM_HOOK_INIT(capget, cap_capget),
 
+## Capability code's implementation
 
 ... the results show three LSMs which registrer implementations for the "capget" hook: AppArmor, SELinux, and the normal capability code (security/commoncap.c).  Let's look at the capability code's implementation, which we now know is defined as "cap_capget()" based on the second argument in the LSM_HOOK_INIT() macro.  Looking at the function we see the following:
 
+```
 /**
  * cap_capget - Retrieve a task's capability sets
  * @target: The task from which to retrieve the capability sets
@@ -63,10 +72,13 @@ int cap_capget(struct task_struct *target, kernel_cap_t *effective,
       rcu_read_unlock();
       return 0;
 }
+```
 
 ... and it looks like our initial theory of the "effective", "inheritable", and "permitted" arguments returning the capability information of the "target" task is correct.  This means that we can't mark "effective", "inheritable", or "permitted" as "const" since they are changing, but we may be able to mark the first argument "target" as "const" since we shouldn't be changing it in the LSM hook.  The next step would be to make the change and recompile the kernel to ensure that there wasn't a const/non-const mismatch in the changes, and keep updating the kernel until either all of the compilation problems have been resolved, or we run into an issue that prevents us from marking the first argument as "const".
 
+
 ## Target Parameter to Constant
+
 * Download kernel from the link https://github.com/LinuxSecurityModule/kernel/tree/main 
 * make menuconfig
 * make command took forever
