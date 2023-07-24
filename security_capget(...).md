@@ -89,3 +89,20 @@ security/security.c:779:43: note: in definition of macro ‘call_int_hook’
   779 |                         RC = P->hook.FUNC(__VA_ARGS__);         \
       |                                           ^~~~~~~~~~~
 ```
+
+
+Tried to solve the problem by making more changes to the files. Stuck with the following error
+```
+In file included from security/commoncap.c:9:
+security/commoncap.c:1448:31: error: initialization of ‘int (*)(struct task_struct *, kernel_cap_t *, kernel_cap_t *, kernel_cap_t *)’ from incompatible pointer type ‘int (*)(const struct task_struct *, kernel_cap_t *, kernel_cap_t *, kernel_cap_t *)’ [-Werror=incompatible-pointer-types]
+ 1448 |         LSM_HOOK_INIT(capget, cap_capget),
+      |                               ^~~~~~~~~~
+./include/linux/lsm_hooks.h:81:64: note: in definition of macro ‘LSM_HOOK_INIT’
+   81 |         { .head = &security_hook_heads.HEAD, .hook = { .HEAD = HOOK } }
+      |                                                                ^~~~
+security/commoncap.c:1448:31: note: (near initialization for ‘capability_hooks[4].hook.capget’)
+ 1448 |         LSM_HOOK_INIT(capget, cap_capget),
+      |                               ^~~~~~~~~~
+./include/linux/lsm_hooks.h:81:64: note: in definition of macro ‘LSM_HOOK_INIT’
+   81 |         { .head = &security_hook_heads.HEAD, .hook = { .HEAD = HOOK } }
+```
