@@ -74,7 +74,12 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * Published the blog - https://khadija498.wordpress.com/2023/07/07/analyzing-linux-kernel-security-subsystems-a-beginners-guide/
 * Change to constant - run and check
 
+## 24-07-2023 | Monday
+* checked security_capget() error. still not working
+* 
+
 ## To do list
+* blog about my career
 * security_task_kill
 * syzkaller
 * security_capget change target to const
