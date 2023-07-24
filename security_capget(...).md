@@ -106,3 +106,82 @@ security/commoncap.c:1448:31: note: (near initialization for ‘capability_hooks
 ./include/linux/lsm_hooks.h:81:64: note: in definition of macro ‘LSM_HOOK_INIT’
    81 |         { .head = &security_hook_heads.HEAD, .hook = { .HEAD = HOOK } }
 ```
+
+## include/linux/lsm_hook_defs.h
+
+After making changes to this file the above error was removed.
+
+## git diff
+```
+@@ -553,7 +553,7 @@ static inline int security_ptrace_traceme(struct task_struct *parent)
+        return cap_ptrace_traceme(parent);
+ }
+ 
+-static inline int security_capget(struct task_struct *target,
++static inline int security_capget(const struct task_struct *target,
+                                   kernel_cap_t *effective,
+                                   kernel_cap_t *inheritable,
+                                   kernel_cap_t *permitted)
+diff --git a/security/apparmor/lsm.c b/security/apparmor/lsm.c
+index f431251ffb91..d94c1b2ef6c0 100644
+--- a/security/apparmor/lsm.c
++++ b/security/apparmor/lsm.c
+@@ -144,7 +144,7 @@ static int apparmor_ptrace_traceme(struct task_struct *parent)
+ }
+ 
+ /* Derived from security/commoncap.c:cap_capget */
+-static int apparmor_capget(struct task_struct *target, kernel_cap_t *effective,
++static int apparmor_capget(const struct task_struct *target, kernel_cap_t *effective,
+                           kernel_cap_t *inheritable, kernel_cap_t *permitted)
+ {
+        struct aa_label *label;
+@@ -176,7 +176,6 @@ static int apparmor_capget(struct task_struct *target, kernel_cap_t *effective,
+        }
+        rcu_read_unlock();
+        aa_put_label(label);
+-
+        return 0;
+ }
+ 
+diff --git a/security/commoncap.c b/security/commoncap.c
+index ab5742ab4362..bc0521104197 100644
+--- a/security/commoncap.c
++++ b/security/commoncap.c
+@@ -197,7 +197,7 @@ int cap_ptrace_traceme(struct task_struct *parent)
+  * This function retrieves the capabilities of the nominated task and returns
+  * them to the caller.
+  */
+-int cap_capget(struct task_struct *target, kernel_cap_t *effective,
++int cap_capget(const struct task_struct *target, kernel_cap_t *effective,
+               kernel_cap_t *inheritable, kernel_cap_t *permitted)
+ {
+        const struct cred *cred;
+diff --git a/security/security.c b/security/security.c
+index ee4f1cc4902e..fe5a208a62f6 100644
+--- a/security/security.c
++++ b/security/security.c
+@@ -893,7 +893,7 @@ int security_ptrace_traceme(struct task_struct *parent)
+  *
+  * Return: Returns 0 if the capability sets were successfully obtained.
+  */
+-int security_capget(struct task_struct *target,
++int security_capget(const struct task_struct *target,
+                    kernel_cap_t *effective,
+                    kernel_cap_t *inheritable,
+                    kernel_cap_t *permitted)
+diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
+index 79b4890e9936..ff42d49f1b41 100644
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -2056,7 +2056,7 @@ static int selinux_ptrace_traceme(struct task_struct *parent)
+                            SECCLASS_PROCESS, PROCESS__PTRACE, NULL);
+ }
+ 
+-static int selinux_capget(struct task_struct *target, kernel_cap_t *effective,
++static int selinux_capget(const struct task_struct *target, kernel_cap_t *effective,
+                          kernel_cap_t *inheritable, kernel_cap_t *permitted)
+ {
+        return avc_has_perm(current_sid(), task_sid_obj(target),
+(END)
+```
+
