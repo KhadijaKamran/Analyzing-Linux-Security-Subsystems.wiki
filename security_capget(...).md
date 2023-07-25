@@ -125,6 +125,86 @@ After making changes to this file the above error was removed.
 
 ## git diff
 ```
+diff --git a/include/linux/lsm_hook_defs.h b/include/linux/lsm_hook_defs.h
+index 6bb55e61e8e8..fd3844e11077 100644
+--- a/include/linux/lsm_hook_defs.h
++++ b/include/linux/lsm_hook_defs.h
+@@ -36,7 +36,7 @@ LSM_HOOK(int, 0, binder_transfer_file, const struct cred *from,
+ LSM_HOOK(int, 0, ptrace_access_check, struct task_struct *child,
+         unsigned int mode)
+ LSM_HOOK(int, 0, ptrace_traceme, struct task_struct *parent)
+-LSM_HOOK(int, 0, capget, struct task_struct *target, kernel_cap_t *effective,
++LSM_HOOK(int, 0, capget, const struct task_struct *target, kernel_cap_t *effective,
+         kernel_cap_t *inheritable, kernel_cap_t *permitted)
+ LSM_HOOK(int, 0, capset, struct cred *new, const struct cred *old,
+         const kernel_cap_t *effective, const kernel_cap_t *inheritable,
+diff --git a/include/linux/security.h b/include/linux/security.h
+index e2734e9e44d5..8b7d0b2ec1a4 100644
+--- a/include/linux/security.h
+:...skipping...
+diff --git a/include/linux/lsm_hook_defs.h b/include/linux/lsm_hook_defs.h
+index 6bb55e61e8e8..fd3844e11077 100644
+--- a/include/linux/lsm_hook_defs.h
++++ b/include/linux/lsm_hook_defs.h
+@@ -36,7 +36,7 @@ LSM_HOOK(int, 0, binder_transfer_file, const struct cred *from,
+ LSM_HOOK(int, 0, ptrace_access_check, struct task_struct *child,
+         unsigned int mode)
+ LSM_HOOK(int, 0, ptrace_traceme, struct task_struct *parent)
+-LSM_HOOK(int, 0, capget, struct task_struct *target, kernel_cap_t *effective,
++LSM_HOOK(int, 0, capget, const struct task_struct *target, kernel_cap_t *effective,
+         kernel_cap_t *inheritable, kernel_cap_t *permitted)
+ LSM_HOOK(int, 0, capset, struct cred *new, const struct cred *old,
+         const kernel_cap_t *effective, const kernel_cap_t *inheritable,
+diff --git a/include/linux/security.h b/include/linux/security.h
+index e2734e9e44d5..8b7d0b2ec1a4 100644
+--- a/include/linux/security.h
++++ b/include/linux/security.h
+@@ -145,7 +145,7 @@ extern int cap_capable(const struct cred *cred, struct user_namespace *ns,
+ extern int cap_settime(const struct timespec64 *ts, const struct timezone *tz);
+ extern int cap_ptrace_access_check(struct task_struct *child, unsigned int mode);
+ extern int cap_ptrace_traceme(struct task_struct *parent);
+-extern int cap_capget(struct task_struct *target, kernel_cap_t *effective, kernel_cap_t *inheritable, kernel_cap_t *permitted);
++extern int cap_capget(const struct task_struct *target, kernel_cap_t *effective, kernel_cap_t *inheritable, kernel_cap_t *permitted);
+ extern int cap_capset(struct cred *new, const struct cred *old,
+                      const kernel_cap_t *effective,
+                      const kernel_cap_t *inheritable,
+@@ -271,7 +271,7 @@ int security_binder_transfer_file(const struct cred *from,
+:...skipping...
+diff --git a/include/linux/lsm_hook_defs.h b/include/linux/lsm_hook_defs.h
+index 6bb55e61e8e8..fd3844e11077 100644
+--- a/include/linux/lsm_hook_defs.h
++++ b/include/linux/lsm_hook_defs.h
+@@ -36,7 +36,7 @@ LSM_HOOK(int, 0, binder_transfer_file, const struct cred *from,
+ LSM_HOOK(int, 0, ptrace_access_check, struct task_struct *child,
+         unsigned int mode)
+ LSM_HOOK(int, 0, ptrace_traceme, struct task_struct *parent)
+-LSM_HOOK(int, 0, capget, struct task_struct *target, kernel_cap_t *effective,
++LSM_HOOK(int, 0, capget, const struct task_struct *target, kernel_cap_t *effective,
+         kernel_cap_t *inheritable, kernel_cap_t *permitted)
+ LSM_HOOK(int, 0, capset, struct cred *new, const struct cred *old,
+         const kernel_cap_t *effective, const kernel_cap_t *inheritable,
+diff --git a/include/linux/security.h b/include/linux/security.h
+index e2734e9e44d5..8b7d0b2ec1a4 100644
+--- a/include/linux/security.h
++++ b/include/linux/security.h
+@@ -145,7 +145,7 @@ extern int cap_capable(const struct cred *cred, struct user_namespace *ns,
+ extern int cap_settime(const struct timespec64 *ts, const struct timezone *tz);
+ extern int cap_ptrace_access_check(struct task_struct *child, unsigned int mode);
+ extern int cap_ptrace_traceme(struct task_struct *parent);
+-extern int cap_capget(struct task_struct *target, kernel_cap_t *effective, kernel_cap_t *inheritable, kernel_cap_t *permitted);
++extern int cap_capget(const struct task_struct *target, kernel_cap_t *effective, kernel_cap_t *inheritable, kernel_cap_t *permitted);
+ extern int cap_capset(struct cred *new, const struct cred *old,
+                      const kernel_cap_t *effective,
+                      const kernel_cap_t *inheritable,
+@@ -271,7 +271,7 @@ int security_binder_transfer_file(const struct cred *from,
+                                  const struct cred *to, struct file *file);
+ int security_ptrace_access_check(struct task_struct *child, unsigned int mode);
+ int security_ptrace_traceme(struct task_struct *parent);
+-int security_capget(struct task_struct *target,
++int security_capget(const struct task_struct *target,
+                    kernel_cap_t *effective,
+                    kernel_cap_t *inheritable,
+                    kernel_cap_t *permitted);
 @@ -553,7 +553,7 @@ static inline int security_ptrace_traceme(struct task_struct *parent)
         return cap_ptrace_traceme(parent);
  }
@@ -134,6 +214,21 @@ After making changes to this file the above error was removed.
                                    kernel_cap_t *effective,
                                    kernel_cap_t *inheritable,
                                    kernel_cap_t *permitted)
+diff --git a/kernel/capability.c b/kernel/capability.c
+index 1a2795102ae4..4be3fda17064 100644
+--- a/kernel/capability.c
++++ b/kernel/capability.c
+@@ -112,8 +112,8 @@ static inline int cap_get_target_pid(pid_t pid, kernel_cap_t *pEp,
+        int ret;
+ 
+        if (pid && (pid != task_pid_vnr(current))) {
+-               struct task_struct *target;
+-
++               const struct task_struct *target;
++               prinsst("HIIIIII");
+                rcu_read_lock();
+ 
+                target = find_task_by_vpid(pid);
 diff --git a/security/apparmor/lsm.c b/security/apparmor/lsm.c
 index f431251ffb91..d94c1b2ef6c0 100644
 --- a/security/apparmor/lsm.c
@@ -194,6 +289,5 @@ index 79b4890e9936..ff42d49f1b41 100644
                           kernel_cap_t *inheritable, kernel_cap_t *permitted)
  {
         return avc_has_perm(current_sid(), task_sid_obj(target),
-(END)
 ```
 
