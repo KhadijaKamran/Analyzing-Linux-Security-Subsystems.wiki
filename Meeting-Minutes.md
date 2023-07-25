@@ -73,3 +73,13 @@ These might be a good place to start for the "credential" hooks:
 * Specific error values like EPEM (look at the whole list) instead of something generic when returning errors in hooks
 * Check for missing documentation
 
+# 24-07-2023
+* Focusing on the documentation improvement
+* Talked about current in the security_capget() call
+* Start sending patches
+
+
+
+
+
+
