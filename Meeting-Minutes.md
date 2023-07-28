@@ -73,3 +73,13 @@ These might be a good place to start for the "credential" hooks:
 * Specific error values like EPEM (look at the whole list) instead of something generic when returning errors in hooks
 * Check for missing documentation
 
+# 24-7-2023
+(Zahra not available only Paul)
+* Focus on the documentation
+* Change the security_capget() parameter to const where called in capability.c 
+* current explanation
+
+# 31-07-2023
+* Talk about career opportunities and discuss your blog and your resume
+* Talk about informal chats
+
