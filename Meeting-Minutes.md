@@ -82,4 +82,7 @@ These might be a good place to start for the "credential" hooks:
 # 31-07-2023
 * Talk about career opportunities and discuss your blog and your resume
 * Talk about informal chats
+* Discuss the project direction,  
+  * Add comments in **security/apparmor/lsm.c** OR **security/selinux/hooks.c**
+  * 
 
