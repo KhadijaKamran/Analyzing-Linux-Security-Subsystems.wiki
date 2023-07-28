@@ -79,10 +79,12 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * 
 
 ## To do list
-* blog about my career
-* security_task_kill
-* syzkaller
+* blog about my career 
+* discuss my resume
+* contact 3 informal chats
+* create documentation patches
 * security_capget change target to const
 * A blog about outreachy application
 * A blog about Linux application and setting basics up and about mutt
+* A blog about lsm first patch
 
