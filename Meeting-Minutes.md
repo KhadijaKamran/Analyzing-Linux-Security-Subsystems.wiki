@@ -77,12 +77,15 @@ These might be a good place to start for the "credential" hooks:
 (Zahra not available only Paul)
 * Focus on the documentation
 * Change the security_capget() parameter to const where called in capability.c 
-* current explanation
+* current explanation:  "current" is a pointer to the currently executing process or task on a specific CPU core. The "current" pointer allows the kernel to quickly access and modify the state of the currently executing task without having to search through a list of all tasks. When the kernel schedules a different task to run on a CPU core, it updates the "current" pointer to point to the new task's data structure, and when an interrupt occurs, the kernel uses the "current" pointer to identify the interrupted task and handle the interrupt appropriately.
 
 # 31-07-2023
 * Talk about career opportunities and discuss your blog and your resume
 * Talk about informal chats
 * Discuss the project direction,  
   * Add comments in **security/apparmor/lsm.c** OR **security/selinux/hooks.c**
-  * 
+  * the @clone_flags parameter is important to help support controls over kernel namespaces and help support possible new work in this area.
+  * we can look at comment block of document patches
+  * change description sentences in comments for @ type used
+
 
