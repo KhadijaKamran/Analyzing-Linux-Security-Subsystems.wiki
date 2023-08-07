@@ -88,4 +88,9 @@ These might be a good place to start for the "credential" hooks:
   * we can look at comment block of document patches
   * change description sentences in comments for @ type used
 
+# 02-08-2023
+* Discuss constify parameters
+* Explanation for acv_acces_perm
+* Explanation for the error in git pull origin main
+
 
