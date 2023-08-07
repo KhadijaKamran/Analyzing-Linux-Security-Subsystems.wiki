@@ -16,7 +16,7 @@ int security_binder_transfer_file(const struct cred *from,
 	return call_int_hook(binder_transfer_file, 0, from, to, file);
 }
 ```
-Constify he parameter **file**.
+Constify he parameter **file**. SELinux implementation available.
 
 ## security_ptrace_access_check()
 ```
@@ -39,7 +39,7 @@ int security_ptrace_access_check(struct task_struct *child, unsigned int mode)
 	return call_int_hook(ptrace_access_check, 0, child, mode);
 }
 ```
-Constify the parameter **child** and **mode**.
+Constify the parameter **child** and **mode**. SELinux, Apparmor, commoncap, smack, yama implementations available.
 Is _task_cred(task-struct var) making any changes to var or not.
 
 ## security_ptrace_traceme()
@@ -59,7 +59,7 @@ int security_ptrace_traceme(struct task_struct *parent)
 	return call_int_hook(ptrace_traceme, 0, parent);
 }
 ```
-Constify the parameter **parent** 
+Constify the parameter **parent**. SELinux, Apparmor, commoncap, smack, yama implementations available.
 
 ## security_capable()
 ```
@@ -84,7 +84,7 @@ int security_capable(const struct cred *cred,
 	return call_int_hook(capable, 0, cred, ns, cap, opts);
 }
 ```
-Constify **ns**, **cap** and **opts**.
+Constify **ns**, **cap** and **opts**. SELinux, Apparmor, commoncap, yama implementations available.
 
 ## security_quotactl()
 
@@ -105,7 +105,7 @@ int security_quotactl(int cmds, int type, int id, struct super_block *sb)
 	return call_int_hook(quotactl, 0, cmds, type, id, sb);
 }
 ```
-constify all parameters.
+constify all parameters. SELinux implementation available.
 
 ## security_quota_on()
 
@@ -123,7 +123,7 @@ int security_quota_on(struct dentry *dentry)
 	return call_int_hook(quota_on, 0, dentry);
 }
 ```
-constify parameter **dentry**
+constify parameter **dentry**. SELinux implementation.
 
 ## security_syslog()
 ```
@@ -142,4 +142,4 @@ int security_syslog(int type)
 	return call_int_hook(syslog, 0, type);
 }
 ```
-constify the parameter **type**.
+constify the parameter **type**. SELinux, smack implementations.
