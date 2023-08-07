@@ -19,6 +19,14 @@ void security_sk_classify_flow(struct sock *sk, struct flowi_common *flic)
 
 ## security_add_hook(..)
 ```
+/**
+ * security_add_hooks - Add a modules hooks to the hook lists.
+ * @hooks: the hooks to add
+ * @count: the number of hooks to add
+ * @lsm: the name of the security module
+ *
+ * Each LSM has to register its hooks with the infrastructure.
+ */
 void __init security_add_hooks(struct security_hook_list *hooks, int count,
 			       const char *lsm)
 {
@@ -39,18 +47,6 @@ void __init security_add_hooks(struct security_hook_list *hooks, int count,
 	}
 }
 
-```
-### Comment before
-```
-/**
- * security_add_hooks - Add a modules hooks to the hook lists.
- * @hooks: the hooks to add
- * @count: the number of hooks to add
- * @lsm: the name of the security module
- *
- * Each LSM has to register its hooks with the infrastructure.
- */
-```
 ### Improved comment
 ```
 /**
