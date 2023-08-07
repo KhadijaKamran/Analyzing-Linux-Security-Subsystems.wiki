@@ -105,6 +105,8 @@ int security_quotactl(int cmds, int type, int id, struct super_block *sb)
 	return call_int_hook(quotactl, 0, cmds, type, id, sb);
 }
 ```
+constify all parameters.
+
 ## security_quota_on()
 
 ```
@@ -122,3 +124,22 @@ int security_quota_on(struct dentry *dentry)
 }
 ```
 constify parameter **dentry**
+
+## security_syslog()
+```
+/**
+ * security_syslog() - Check if accessing the kernel message ring is allowed
+ * @type: SYSLOG_ACTION_* type
+ *
+ * Check permission before accessing the kernel message ring or changing
+ * logging to the console.  See the syslog(2) manual page for an explanation of
+ * the @type values.
+ *
+ * Return: Return 0 if permission is granted.
+ */
+int security_syslog(int type)
+{
+	return call_int_hook(syslog, 0, type);
+}
+```
+constify the parameter **type**.
