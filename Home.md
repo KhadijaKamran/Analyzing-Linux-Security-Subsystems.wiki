@@ -76,15 +76,21 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 
 ## 24-07-2023 | Monday
 * checked security_capget() error. still not working
-* 
+
+## 08-08-2023 | Tuesday
+* fixed conflict in main and origin
+* Compile the constify parameters and ask if it is okay to send this patch
+
+## 09-08-2023 | Wednesday
+* Career blog and resume and discuss with Paul and Zahra.
+* Contact 3 people for informal chats
+
+## 10-08-2023 | Thrusday
+* SELinux documentation patches try to write some
+
+## 11-08-2023 | Friday
+* Over privilege struct documentation
 
 ## To do list
-* blog about my career 
-* discuss my resume
-* contact 3 informal chats
-* create documentation patches
-* security_capget change target to const
-* A blog about outreachy application
-* A blog about Linux application and setting basics up and about mutt
-* A blog about lsm first patch
-
+* A blog about outreachy application. Saturday
+* A blog about my documentation patches. Monday
