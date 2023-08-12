@@ -82,15 +82,16 @@ https://docs.kernel.org/core-api/kernel-api.html#security-framework
 * Compile the constify parameters and ask if it is okay to send this patch
 
 ## 09-08-2023 | Wednesday
-* Career blog and resume and discuss with Paul and Zahra.
-* Contact 3 people for informal chats
+* Career blog and resume.
+* Contacted for informal chat and had a chat with Manashwini.
 
-## 10-08-2023 | Thrusday
-* SELinux documentation patches try to write some
-
-## 11-08-2023 | Friday
-* Over privilege struct documentation
 
 ## To do list
+* A blog about my career.
+* A blog about my informal chat session.
 * A blog about outreachy application. Saturday
 * A blog about my documentation patches. Monday
+* SELinux documentation patches try to write some
+* Over privilege struct documentation
+
+
