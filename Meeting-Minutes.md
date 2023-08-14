@@ -88,7 +88,7 @@ These might be a good place to start for the "credential" hooks:
   * we can look at comment block of document patches
   * change description sentences in comments for @ type used
 
-# 02-08-2023
+# 07-08-2023
 * Discuss constify parameters
 * Explanation for acv_acces_perm
 * Explanation for the error in git pull origin main
@@ -97,5 +97,9 @@ These might be a good place to start for the "credential" hooks:
 * Paul explained acv_has_perm. We discussed how the permissions in selinux are divided to two parts. object classes(file/processes etc) and the permission themselves. Some permissions dont make sense across classes that is why. There are 32 permissions per object.
 * Over privilege in structs. Look for them and document them in GitWiki(exclude cred struct). This struct param can then be explained in the documentation. 
 * git rebase can help with conflict https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-on-github
+
+# 14-08-2023
+*
+
 
 
