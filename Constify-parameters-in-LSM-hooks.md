@@ -16,7 +16,7 @@ int security_binder_transfer_file(const struct cred *from,
 	return call_int_hook(binder_transfer_file, 0, from, to, file);
 }
 ```
-Constify he parameter **file**. SELinux implementation available.
+Constify he parameter **file**. SELinux implementation available. Done
 
 ## security_ptrace_access_check()
 ```
@@ -40,7 +40,56 @@ int security_ptrace_access_check(struct task_struct *child, unsigned int mode)
 }
 ```
 Constify the parameter **child** and **mode**. SELinux, Apparmor, commoncap, smack, yama implementations available.
-Is _task_cred(task-struct var) making any changes to var or not.
+
+* Problem Found: If I look into the yama implementation, it calls
+ptrace_exception_found() with child and modifies the child parameter. Is
+there anything that could be done? Or should I not change the parameter
+to const.
+###ptrace_exception_found()
+```
+static int ptracer_exception_found(struct task_struct *tracer,
+				   struct task_struct *tracee)
+{
+	int rc = 0;
+	struct ptrace_relation *relation;
+	struct task_struct *parent = NULL;
+	bool found = false;
+
+	rcu_read_lock();
+
+	/*
+	 * If there's already an active tracing relationship, then make an
+	 * exception for the sake of other accesses, like process_vm_rw().
+	 */
+	parent = ptrace_parent(tracee);
+	if (parent != NULL && same_thread_group(parent, tracer)) {
+		rc = 1;
+		goto unlock;
+	}
+
+	/* Look for a PR_SET_PTRACER relationship. */
+	if (!thread_group_leader(tracee))
+		tracee = rcu_dereference(tracee->group_leader);
+	list_for_each_entry_rcu(relation, &ptracer_relations, node) {
+		if (relation->invalid)
+			continue;
+		if (relation->tracee == tracee) {
+			parent = relation->tracer;
+			found = true;
+			break;
+		}
+	}
+
+	if (found && (parent == NULL || task_is_descendant(parent, tracer)))
+		rc = 1;
+
+unlock:
+	rcu_read_unlock();
+
+	return rc;
+}
+```
+
 
 ## security_ptrace_traceme()
 ```
@@ -86,6 +135,8 @@ int security_capable(const struct cred *cred,
 ```
 Constify **ns**, **cap** and **opts**. SELinux, Apparmor, commoncap, yama implementations available.
 
+### Problem:
+Four LSMs register the implementation for the security_capable() LSM hook. commoncap, apparmor, safesetid, selinux. Is safestid also an LSM.
 ## security_quotactl()
 
 ```
@@ -143,3 +194,4 @@ int security_syslog(int type)
 }
 ```
 constify the parameter **type**. SELinux, smack implementations.
+* Should not constify integers
