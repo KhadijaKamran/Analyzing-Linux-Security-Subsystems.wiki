@@ -28,15 +28,14 @@ child_cred = __task_cred(child);
 #define __task_cred(task)	\
 	rcu_dereference((task)->real_cred)
 
-child_cred->user_ns
-child_cred->cap_permitted
-child_cred->user_ns
-
 ```
 * Apparmor
 ```
 tracee = aa_get_task_label(child);
-aa_put_label(tracee);
+|
+__task_cred(child)
+
+
 ```
 
 * landlock
@@ -44,12 +43,17 @@ aa_put_label(tracee);
 task_ptrace(parent, current);
 |
 task_is_scoped(parent, child)
+|
+__task_cred(parent/child)
 
 ```
 
 * selinux
 ```
 task_sid_obj(child)
+|
+__task_cred(parent/child)
+
 ```
 
 * smack
@@ -148,8 +152,6 @@ int security_quotactl(int cmds, int type, int id, struct super_block *sb)
 sbsec = selinux_superblock(sb);
 |
 **superblock->s_security**
-
-sbsec->sid
 
 ```
 ## security_quota_on()
