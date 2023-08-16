@@ -1,4 +1,4 @@
-## security_binder_transfer_file()
+security_binder_transfer_file()
 
 ```
 /**
@@ -149,7 +149,8 @@ unlock:
 	return rc;
 }
 ```
-* jnfsjfs
+* **Problem Found:** The yama implementation calls the report_access() function `report_access("attach", child, current);`
+It passes the second parameter **child** to the function. 
 ```
 static void report_access(const char *access, const struct task_struct *target,
 				struct task_struct *agent)
@@ -183,6 +184,24 @@ int security_ptrace_traceme(struct task_struct *parent)
 }
 ```
 Constify the parameter **parent**. SELinux, Apparmor, commoncap, smack, yama implementations available.
+
+* **Problem Found:** The yama implementation calls the report_access() function `report_access("attach", child, current);`
+It passes the third parameter **current** to the function. 
+```
+static void report_access(const char *access, const struct task_struct *target,
+				struct task_struct *agent)
+|
+calls
+|
+get_task_comm(agent_comm, agent), agent->pid);
+
+
+get_task_struct(agent); refcount_inc(&t->usage);
+put_task_struct(agent); if (refcount_sub_and_test(nr, &t->usage))
+|
+
+```
+
 
 ## security_capable()
 ```
