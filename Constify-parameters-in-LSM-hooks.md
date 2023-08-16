@@ -134,6 +134,7 @@ int security_capable(const struct cred *cred,
 }
 ```
 Constify **ns**, **cap** and **opts**. SELinux, Apparmor, commoncap, yama implementations available.
+* **Problem**: const struct user_namespace *ns = targ_ns; -> struct user_namespace *ns = (struct user_namespace *)targ_ns;
 
 ### Problem:
 Four LSMs register the implementation for the security_capable() LSM hook. commoncap, apparmor, safesetid, selinux. Is safestid also an LSM.
