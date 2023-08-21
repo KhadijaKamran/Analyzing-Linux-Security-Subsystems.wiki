@@ -227,7 +227,7 @@ int security_capable(const struct cred *cred,
 }
 ```
 Constify **ns**, **cap** and **opts**. SELinux, Apparmor, commoncap, yama implementations available.
-* **Problem**: const struct user_namespace *ns = targ_ns; -> struct user_namespace *ns = (struct user_namespace *)targ_ns;
+* **Problem**: const struct user_namespace *ns = targ_ns; -> struct user_namespace *ns = (struct user_namespace *)targ_ns; Is not recommended.
 
 ### Problem:
 Four LSMs register the implementation for the security_capable() LSM hook. commoncap, apparmor, safesetid, selinux. Is safestid also an LSM.
@@ -251,41 +251,243 @@ int security_quotactl(int cmds, int type, int id, struct super_block *sb)
 }
 ```
 constify all parameters. SELinux implementation available.
-
-## security_quota_on()
-
 ```
-**
- * security_quota_on() - Check if QUOTAON is allowed for a dentry
- * @dentry: dentry
- *
- * Check whether QUOTAON is allowed for @dentry.
- *
- * Return: Returns 0 if permission is granted.
- */
-int security_quota_on(struct dentry *dentry)
-{
-	return call_int_hook(quota_on, 0, dentry);
-}
-```
-constify parameter **dentry**. SELinux implementation.
+commit 44965bcdfb1bb4adfaf7ee9cdadb90e33a1d0e16 (HEAD -> security_quotactl)
+Author: Khadija Kamran <kamrankhadijadj@gmail.com>
+Date:   Mon Aug 21 11:18:49 2023 +0500
 
-## security_syslog()
+    lsm: constify 'sb' parameter in security_quotactl()
+    
+    SELinux registers the implementation for the "quotactl" hook. Looking at
+    the function implementation we observe that the parameter "sb" is not
+    changing.
+    
+    Mark the "sb" parameter of LSM hook security_quotactl() as "const" since
+    it will not be changing in the LSM hook.
+    
+    Signed-off-by: Khadija Kamran <kamrankhadijadj@gmail.com>
+
+diff --git a/include/linux/lsm_hook_defs.h b/include/linux/lsm_hook_defs.h
+index 6bb55e61e8e8..b63672ef6f11 100644
+--- a/include/linux/lsm_hook_defs.h
++++ b/include/linux/lsm_hook_defs.h
+@@ -43,7 +43,7 @@ LSM_HOOK(int, 0, capset, struct cred *new, const struct cred *old,
+         const kernel_cap_t *permitted)
+ LSM_HOOK(int, 0, capable, const struct cred *cred, struct user_namespace *ns,
+         int cap, unsigned int opts)
+-LSM_HOOK(int, 0, quotactl, int cmds, int type, int id, struct super_block *sb)
++LSM_HOOK(int, 0, quotactl, int cmds, int type, int id, const struct super_block *sb)
+ LSM_HOOK(int, 0, quota_on, struct dentry *dentry)
+ LSM_HOOK(int, 0, syslog, int type)
+ LSM_HOOK(int, 0, settime, const struct timespec64 *ts,
+diff --git a/include/linux/security.h b/include/linux/security.h
+index e2734e9e44d5..b4d1e160bd76 100644
+--- a/include/linux/security.h
++++ b/include/linux/security.h
+@@ -283,7 +283,7 @@ int security_capable(const struct cred *cred,
+                       struct user_namespace *ns,
+                       int cap,
+                       unsigned int opts);
+-int security_quotactl(int cmds, int type, int id, struct super_block *sb);
++int security_quotactl(int cmds, int type, int id, const struct super_block *sb);
+ int security_quota_on(struct dentry *dentry);
+ int security_syslog(int type);
+ int security_settime64(const struct timespec64 *ts, const struct timezone *tz);
+@@ -579,7 +579,7 @@ static inline int security_capable(const struct cred *cred,
+ }
+ 
+ static inline int security_quotactl(int cmds, int type, int id,
+-                                    struct super_block *sb)
++                                    const struct super_block *sb)
+ {
+        return 0;
+ }
+diff --git a/security/security.c b/security/security.c
+index d5ff7ff45b77..1844b8ab3317 100644
+--- a/security/security.c
++++ b/security/security.c
+@@ -956,7 +956,7 @@ int security_capable(const struct cred *cred,
+  *
+  * Return: Returns 0 if permission is granted.
+  */
+-int security_quotactl(int cmds, int type, int id, struct super_block *sb)
++int security_quotactl(int cmds, int type, int id, const struct super_block *sb)
+ {
+        return call_int_hook(quotactl, 0, cmds, type, id, sb);
+ }
+diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
+index 79b4890e9936..8d4611ac5ec3 100644
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -1886,7 +1886,7 @@ static inline int may_rename(struct inode *old_dir,
+ 
+ /* Check whether a task can perform a filesystem operation. */
+ static int superblock_has_perm(const struct cred *cred,
+-                              struct super_block *sb,
++                              const struct super_block *sb,
+                               u32 perms,
+                               struct common_audit_data *ad)
+ {
+@@ -2088,7 +2088,7 @@ static int selinux_capable(const struct cred *cred, struct user_namespace *ns,
+        return cred_has_capability(cred, cap, opts, ns == &init_user_ns);
+ }
+ 
+-static int selinux_quotactl(int cmds, int type, int id, struct super_block *sb)
++static int selinux_quotactl(int cmds, int type, int id, const struct super_block *sb)
+ {
+        const struct cred *cred = current_cred();
+        int rc = 0;
+```
+
+## security_vm_enough_memory_mm
 ```
 /**
- * security_syslog() - Check if accessing the kernel message ring is allowed
- * @type: SYSLOG_ACTION_* type
+ * security_vm_enough_memory_mm() - Check if allocating a new mem map is allowed
+ * @mm: mm struct
+ * @pages: number of pages
  *
- * Check permission before accessing the kernel message ring or changing
- * logging to the console.  See the syslog(2) manual page for an explanation of
- * the @type values.
+ * Check permissions for allocating a new virtual mapping.  If all LSMs return
+ * a positive value, __vm_enough_memory() will be called with cap_sys_admin
+ * set. If at least one LSM returns 0 or negative, __vm_enough_memory() will be
+ * called with cap_sys_admin cleared.
  *
- * Return: Return 0 if permission is granted.
+ * Return: Returns 0 if permission is granted by the LSM infrastructure to the
+ *         caller.
  */
-int security_syslog(int type)
+int security_vm_enough_memory_mm(struct mm_struct *mm, long pages)
 {
-	return call_int_hook(syslog, 0, type);
+	struct security_hook_list *hp;
+	int cap_sys_admin = 1;
+	int rc;
+
+	/*
+	 * The module will respond with a positive value if
+	 * it thinks the __vm_enough_memory() call should be
+	 * made with the cap_sys_admin set. If all of the modules
+	 * agree that it should be set it will. If any module
+	 * thinks it should not be set it won't.
+	 */
+	hlist_for_each_entry(hp, &security_hook_heads.vm_enough_memory, list) {
+		rc = hp->hook.vm_enough_memory(mm, pages);
+		if (rc <= 0) {
+			cap_sys_admin = 0;
+			break;
+		}
+	}
+	return __vm_enough_memory(mm, pages, cap_sys_admin);
 }
 ```
-constify the parameter **type**. SELinux, smack implementations.
-* Should not constify integers
+
+```
+khadija@khadija-virtual-machine:~/Internship23/lsm-0$ git show HEAD
+commit 20b917c5360a769758c80bfef05d2180c6b4d593 (HEAD -> security_vm_enough_memory_mm)
+Author: Khadija Kamran <kamrankhadijadj@gmail.com>
+Date:   Mon Aug 21 12:14:27 2023 +0500
+
+    lsm: constify the 'mm' parameter in security_vm_enough_memory_mm()
+    
+    The "vm_enough_memory" hook has implementation registered in SELinux
+    and commoncap. Looking at the function implementations we observe that
+    the 'mm' parameter is not changing.
+    
+    Mark the "mm" parameter of LSM hook security_vm_enough_memory_mm() as
+    "const" since it will not be changing in the LSM hook.
+    
+    Signed-off-by: Khadija Kamran <kamrankhadijadj@gmail.com>
+
+diff --git a/include/linux/lsm_hook_defs.h b/include/linux/lsm_hook_defs.h
+index 6bb55e61e8e8..aabf13482721 100644
+--- a/include/linux/lsm_hook_defs.h
++++ b/include/linux/lsm_hook_defs.h
+@@ -48,7 +48,7 @@ LSM_HOOK(int, 0, quota_on, struct dentry *dentry)
+ LSM_HOOK(int, 0, syslog, int type)
+ LSM_HOOK(int, 0, settime, const struct timespec64 *ts,
+         const struct timezone *tz)
+-LSM_HOOK(int, 0, vm_enough_memory, struct mm_struct *mm, long pages)
++LSM_HOOK(int, 0, vm_enough_memory, const struct mm_struct *mm, long pages)
+ LSM_HOOK(int, 0, bprm_creds_for_exec, struct linux_binprm *bprm)
+ LSM_HOOK(int, 0, bprm_creds_from_file, struct linux_binprm *bprm, struct file *file)
+ LSM_HOOK(int, 0, bprm_check_security, struct linux_binprm *bprm)
+diff --git a/include/linux/mm.h b/include/linux/mm.h
+index 27ce77080c79..52d43c5c20cd 100644
+--- a/include/linux/mm.h
++++ b/include/linux/mm.h
+@@ -3064,7 +3064,7 @@ void anon_vma_interval_tree_verify(struct anon_vma_chain *node);
+             avc; avc = anon_vma_interval_tree_iter_next(avc, start, last))
+ 
+ /* mmap.c */
+-extern int __vm_enough_memory(struct mm_struct *mm, long pages, int cap_sys_admin);
++extern int __vm_enough_memory(const struct mm_struct *mm, long pages, int cap_sys_admin);
+ extern int vma_expand(struct vma_iterator *vmi, struct vm_area_struct *vma,
+                      unsigned long start, unsigned long end, pgoff_t pgoff,
+                      struct vm_area_struct *next);
+diff --git a/include/linux/security.h b/include/linux/security.h
+index e2734e9e44d5..442495335ffd 100644
+--- a/include/linux/security.h
++++ b/include/linux/security.h
+@@ -169,7 +169,7 @@ extern int cap_task_prctl(int option, unsigned long arg2, unsigned long arg3,
+ extern int cap_task_setscheduler(struct task_struct *p);
+ extern int cap_task_setioprio(struct task_struct *p, int ioprio);
+ extern int cap_task_setnice(struct task_struct *p, int nice);
+-extern int cap_vm_enough_memory(struct mm_struct *mm, long pages);
++extern int cap_vm_enough_memory(const struct mm_struct *mm, long pages);
+ 
+ struct msghdr;
+ struct sk_buff;
+@@ -287,7 +287,7 @@ int security_quotactl(int cmds, int type, int id, struct super_block *sb);
+ int security_quota_on(struct dentry *dentry);
+ int security_syslog(int type);
+ int security_settime64(const struct timespec64 *ts, const struct timezone *tz);
+-int security_vm_enough_memory_mm(struct mm_struct *mm, long pages);
++int security_vm_enough_memory_mm(const struct mm_struct *mm, long pages);
+ int security_bprm_creds_for_exec(struct linux_binprm *bprm);
+ int security_bprm_creds_from_file(struct linux_binprm *bprm, struct file *file);
+ int security_bprm_check(struct linux_binprm *bprm);
+@@ -600,7 +600,7 @@ static inline int security_settime64(const struct timespec64 *ts,
+        return cap_settime(ts, tz);
+ }
+ 
+-static inline int security_vm_enough_memory_mm(struct mm_struct *mm, long pages)
++static inline int security_vm_enough_memory_mm(const struct mm_struct *mm, long pages)
+ {
+        return __vm_enough_memory(mm, pages, cap_vm_enough_memory(mm, pages));
+ }
+diff --git a/security/commoncap.c b/security/commoncap.c
+index 0b3fc2f3afe7..b7193f916b2c 100644
+--- a/security/commoncap.c
++++ b/security/commoncap.c
+@@ -1397,7 +1397,7 @@ int cap_task_prctl(int option, unsigned long arg2, unsigned long arg3,
+  *
+  * Return: 1 if permission is granted, 0 if not.
+  */
+-int cap_vm_enough_memory(struct mm_struct *mm, long pages)
++int cap_vm_enough_memory(const struct mm_struct *mm, long pages)
+ {
+        int cap_sys_admin = 0;
+ 
+diff --git a/security/security.c b/security/security.c
+index d5ff7ff45b77..f9c3dbc2376b 100644
+--- a/security/security.c
++++ b/security/security.c
+@@ -1017,7 +1017,7 @@ int security_settime64(const struct timespec64 *ts, const struct timezone *tz)
+  * Return: Returns 0 if permission is granted by the LSM infrastructure to the
+  *         caller.
+  */
+-int security_vm_enough_memory_mm(struct mm_struct *mm, long pages)
++int security_vm_enough_memory_mm(const struct mm_struct *mm, long pages)
+ {
+        struct security_hook_list *hp;
+        int cap_sys_admin = 1;
+diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
+index 79b4890e9936..8ae9cc81902c 100644
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -2158,7 +2158,7 @@ static int selinux_syslog(int type)
+  * Do not audit the selinux permission check, as this is applied to all
+  * processes that allocate mappings.
+  */
+-static int selinux_vm_enough_memory(struct mm_struct *mm, long pages)
++static int selinux_vm_enough_memory(const struct mm_struct *mm, long pages)
+ {
+        int rc, cap_sys_admin = 0;
+```
