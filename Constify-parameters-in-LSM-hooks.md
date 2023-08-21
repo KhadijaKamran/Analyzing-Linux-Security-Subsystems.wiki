@@ -377,6 +377,7 @@ int security_vm_enough_memory_mm(struct mm_struct *mm, long pages)
 	return __vm_enough_memory(mm, pages, cap_sys_admin);
 }
 ```
+Change **mm** parameter to const
 
 ```
 khadija@khadija-virtual-machine:~/Internship23/lsm-0$ git show HEAD
