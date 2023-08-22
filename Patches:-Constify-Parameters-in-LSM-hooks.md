@@ -1,4 +1,4 @@
-## security_quotactl()
+## 1. security_quotactl()
 ```
 /**
  * security_quotactl() - Check if a quotactl() syscall is allowed for this fs
@@ -105,7 +105,7 @@ index 79b4890e9936..8d4611ac5ec3 100644
         int rc = 0;
 ```
 
-## security_vm_enough_memory_mm()
+## 2. security_vm_enough_memory_mm()
 ```
 /**
  * security_vm_enough_memory_mm() - Check if allocating a new mem map is allowed
@@ -258,7 +258,7 @@ index 79b4890e9936..8ae9cc81902c 100644
  {
         int rc, cap_sys_admin = 0;
 ```
-## security_bprm_creds_from_file()
+## 3. security_bprm_creds_from_file()
 ```
 /**
  * security_bprm_creds_from_file() - Update linux_binprm creds based on file
@@ -397,7 +397,7 @@ index d5ff7ff45b77..bf7de5211542 100644
  }
 ```
 
-## security_bprm_committing_creds()
+## 4. security_bprm_committing_creds()
 ```
 /**
  * security_bprm_committing_creds() - Install creds for a process during exec()
@@ -426,9 +426,7 @@ Author: Khadija Kamran <kamrankhadijadj@gmail.com>
 Date:   Mon Aug 21 19:45:44 2023 +0500
 
     lsm: constify 'bprm' parameter in security_bprm_committing_creds()
-    
-    SELinux and Apparmor register implementations for bprm_committing_creds
-    
+        
     The "bprm_committing_creds" hook has implementations registered in
     SELinux and apparmor. Looking at the function implementations we observe
     that the "bprm" parameter is not changing.
@@ -513,7 +511,7 @@ index 79b4890e9936..66f9ea14ed8f 100644
         struct task_security_struct *new_tsec;
         struct rlimit *rlim, *initrlim;
 ```
-## security_bprm_committed_creds()
+## 5. security_bprm_committed_creds()
 
 ```
 /**
@@ -639,4 +637,302 @@ index 25006fddc964..255f1b470295 100644
         struct tomoyo_task *s = tomoyo_task(current);
 ```
 
+## 6. security_free_mnt_opts()
+```
+/**
+ * security_free_mnt_opts() - Free memory associated with mount options
+ * @mnt_opts: LSM processed mount options
+ *
+ * Free memory associated with @mnt_ops.
+ */
+void security_free_mnt_opts(const void **mnt_opts)
+{
+	if (!*mnt_opts)
+		return;
+	call_void_hook(sb_free_mnt_opts, *mnt_opts);
+	*mnt_opts = NULL;
+}
+```
+Change **mnt_opts** parameter to const 
+```
+khadija@khadija-virtual-machine:~/Internship23/lsm-0$ git show HEAD
+commit a14153f26eac7526e28d4e522e7fa0429ef6d0f3 (HEAD -> pc)
+Author: Khadija Kamran <kamrankhadijadj@gmail.com>
+Date:   Tue Aug 22 17:12:55 2023 +0500
 
+    lsm: constify 'mnt_opts' parameter in security_free_mnt_opts()
+    
+    The "sb_free_mnt_opts" hook has implementations registered in SELinux
+    and Smack. Looking at the function implementations we observe that the
+    "mnt_opts" parameter is not changing.
+    
+    Mark the "mnt_opts" parameter of LSM hook security_free_mnt_opts() as
+    "const" since it will not be changing in the LSM hook.
+    
+    Signed-off-by: Khadija Kamran <kamrankhadijadj@gmail.com>
+
+diff --git a/include/linux/lsm_hook_defs.h b/include/linux/lsm_hook_defs.h
+index 6bb55e61e8e8..7b193349db89 100644
+--- a/include/linux/lsm_hook_defs.h
++++ b/include/linux/lsm_hook_defs.h
+@@ -61,7 +61,7 @@ LSM_HOOK(int, -ENOPARAM, fs_context_parse_param, struct fs_context *fc,
+ LSM_HOOK(int, 0, sb_alloc_security, struct super_block *sb)
+ LSM_HOOK(void, LSM_RET_VOID, sb_delete, struct super_block *sb)
+ LSM_HOOK(void, LSM_RET_VOID, sb_free_security, struct super_block *sb)
+-LSM_HOOK(void, LSM_RET_VOID, sb_free_mnt_opts, void *mnt_opts)
++LSM_HOOK(void, LSM_RET_VOID, sb_free_mnt_opts, const void *mnt_opts)
+ LSM_HOOK(int, 0, sb_eat_lsm_opts, char *orig, void **mnt_opts)
+ LSM_HOOK(int, 0, sb_mnt_opts_compat, struct super_block *sb, void *mnt_opts)
+ LSM_HOOK(int, 0, sb_remount, struct super_block *sb, void *mnt_opts)
+diff --git a/include/linux/security.h b/include/linux/security.h
+index e2734e9e44d5..acdd1eccf2d3 100644
+--- a/include/linux/security.h
++++ b/include/linux/security.h
+@@ -298,7 +298,7 @@ int security_fs_context_parse_param(struct fs_context *fc, struct fs_parameter *
+ int security_sb_alloc(struct super_block *sb);
+ void security_sb_delete(struct super_block *sb);
+ void security_sb_free(struct super_block *sb);
+-void security_free_mnt_opts(void **mnt_opts);
++void security_free_mnt_opts(const void **mnt_opts);
+ int security_sb_eat_lsm_opts(char *options, void **mnt_opts);
+ int security_sb_mnt_opts_compat(struct super_block *sb, void *mnt_opts);
+ int security_sb_remount(struct super_block *sb, void *mnt_opts);
+diff --git a/security/security.c b/security/security.c
+index d5ff7ff45b77..8386d764d9fc 100644
+--- a/security/security.c
++++ b/security/security.c
+@@ -1238,7 +1238,7 @@ void security_sb_free(struct super_block *sb)
+  *
+  * Free memory associated with @mnt_ops.
+  */
+-void security_free_mnt_opts(void **mnt_opts)
++void security_free_mnt_opts(const void **mnt_opts)
+ {
+        if (!*mnt_opts)
+                return;
+diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
+index 79b4890e9936..225b76839c95 100644
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -342,7 +342,7 @@ struct selinux_mnt_opts {
+        u32 defcontext_sid;
+ };
+ 
+-static void selinux_free_mnt_opts(void *mnt_opts)
++static void selinux_free_mnt_opts(const void *mnt_opts)
+ {
+        kfree(mnt_opts);
+ }
+diff --git a/security/smack/smack_lsm.c b/security/smack/smack_lsm.c
+index 7a3e9ab137d8..290593dcd852 100644
+--- a/security/smack/smack_lsm.c
++++ b/security/smack/smack_lsm.c
+@@ -557,7 +557,7 @@ struct smack_mnt_opts {
+        const char *fstransmute;
+ };
+ 
+-static void smack_free_mnt_opts(void *mnt_opts)
++static void smack_free_mnt_opts(const void *mnt_opts)
+ {
+        kfree(mnt_opts);
+ }
+```
+
+## 7. security_sb_remount()
+```
+/**
+ * security_sb_remount() - Verify no incompatible mount changes during remount
+ * @sb: filesystem superblock
+ * @mnt_opts: (re)mount options
+ *
+ * Extracts security system specific mount options and verifies no changes are
+ * being made to those options.
+ *
+ * Return: Returns 0 if permission is granted.
+ */
+int security_sb_remount(const struct super_block *sb,
+			void *mnt_opts)
+{
+	return call_int_hook(sb_remount, 0, sb, mnt_opts);
+}
+```
+Change **sb** parameter to const
+```
+khadija@khadija-virtual-machine:~/Internship23/lsm-0$ git show HEAD
+commit 71a0babb79157c5e0d90443faab5262107628494 (HEAD -> security_sb_remount)
+Author: Khadija Kamran <kamrankhadijadj@gmail.com>
+Date:   Tue Aug 22 18:42:19 2023 +0500
+
+    lsm: constify 'sb' parameter in security_sb_remount()
+    
+    The "sb_remount" hook has implementations registered in SELinux and
+    Landlock. Looking at the function implementations we observe that the
+    "sb" parameter is not changing.
+    
+    Mark the "sb" parameter of LSM hook security_sb_remount() as "const"
+    since it will not be changing in the LSM hook.
+    
+    Signed-off-by: Khadija Kamran <kamrankhadijadj@gmail.com>
+
+diff --git a/include/linux/lsm_hook_defs.h b/include/linux/lsm_hook_defs.h
+index 6bb55e61e8e8..dca689c9ac04 100644
+--- a/include/linux/lsm_hook_defs.h
++++ b/include/linux/lsm_hook_defs.h
+@@ -64,7 +64,7 @@ LSM_HOOK(void, LSM_RET_VOID, sb_free_security, struct super_block *sb)
+ LSM_HOOK(void, LSM_RET_VOID, sb_free_mnt_opts, void *mnt_opts)
+ LSM_HOOK(int, 0, sb_eat_lsm_opts, char *orig, void **mnt_opts)
+ LSM_HOOK(int, 0, sb_mnt_opts_compat, struct super_block *sb, void *mnt_opts)
+-LSM_HOOK(int, 0, sb_remount, struct super_block *sb, void *mnt_opts)
++LSM_HOOK(int, 0, sb_remount, const struct super_block *sb, void *mnt_opts)
+ LSM_HOOK(int, 0, sb_kern_mount, struct super_block *sb)
+ LSM_HOOK(int, 0, sb_show_options, struct seq_file *m, struct super_block *sb)
+ LSM_HOOK(int, 0, sb_statfs, struct dentry *dentry)
+diff --git a/include/linux/security.h b/include/linux/security.h
+index e2734e9e44d5..ce08ed7d5437 100644
+--- a/include/linux/security.h
++++ b/include/linux/security.h
+@@ -301,7 +301,7 @@ void security_sb_free(struct super_block *sb);
+ void security_free_mnt_opts(void **mnt_opts);
+ int security_sb_eat_lsm_opts(char *options, void **mnt_opts);
+ int security_sb_mnt_opts_compat(struct super_block *sb, void *mnt_opts);
+-int security_sb_remount(struct super_block *sb, void *mnt_opts);
++int security_sb_remount(const struct super_block *sb, void *mnt_opts);
+ int security_sb_kern_mount(struct super_block *sb);
+ int security_sb_show_options(struct seq_file *m, struct super_block *sb);
+ int security_sb_statfs(struct dentry *dentry);
+diff --git a/security/landlock/fs.c b/security/landlock/fs.c
+index 1c0c198f6fdb..fabe324922ec 100644
+--- a/security/landlock/fs.c
++++ b/security/landlock/fs.c
+@@ -1074,7 +1074,7 @@ static int hook_sb_umount(struct vfsmount *const mnt, const int flags)
+        return -EPERM;
+ }
+ 
+-static int hook_sb_remount(struct super_block *const sb, void *const mnt_opts)
++static int hook_sb_remount(const struct super_block *const sb, void *const mnt_opts)
+ {
+        if (!landlock_get_current_domain())
+                return 0;
+diff --git a/security/security.c b/security/security.c
+index d5ff7ff45b77..acc8a92ba857 100644
+--- a/security/security.c
++++ b/security/security.c
+@@ -1289,7 +1289,7 @@ EXPORT_SYMBOL(security_sb_mnt_opts_compat);
+  *
+  * Return: Returns 0 if permission is granted.
+  */
+-int security_sb_remount(struct super_block *sb,
++int security_sb_remount(const struct super_block *sb,
+                        void *mnt_opts)
+ {
+        return call_int_hook(sb_remount, 0, sb, mnt_opts);
+diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
+index 79b4890e9936..e4de42150b87 100644
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -2628,7 +2628,7 @@ static int selinux_sb_mnt_opts_compat(struct super_block *sb, void *mnt_opts)
+        return 0;
+ }
+ 
+-static int selinux_sb_remount(struct super_block *sb, void *mnt_opts)
++static int selinux_sb_remount(const struct super_block *sb, void *mnt_opts)
+ {
+        struct selinux_mnt_opts *opts = mnt_opts;
+        struct superblock_security_struct *sbsec = selinux_superblock(sb);
+```
+
+## 8. security_sb_kern_mount()
+```
+/**
+ * security_sb_kern_mount() - Check if a kernel mount is allowed
+ * @sb: filesystem superblock
+ *
+ * Mount this @sb if allowed by permissions.
+ *
+ * Return: Returns 0 if permission is granted.
+ */
+int security_sb_kern_mount(const struct super_block *sb)
+{
+	return call_int_hook(sb_kern_mount, 0, sb);
+}
+```
+Change **sb** parameter to const
+```
+khadija@khadija-virtual-machine:~/Internship23/lsm-0$ git show HEAD
+commit f3cd0b91df7e674f6fe28eb6064ea8076cd08aff (HEAD -> security_sb_kern_mount)
+Author: Khadija Kamran <kamrankhadijadj@gmail.com>
+Date:   Tue Aug 22 18:54:57 2023 +0500
+
+    lsm: constify 'sb' parameter in security_sb_kern_mount()
+    
+    The "sb_kern_mount" hook has implementations registered in SELinux.
+    Looking at the function implementation we observe that the "sb"
+    parameter is not changing.
+    
+    Mark the "sb" parameter of LSM hook security_sb_kern_mount() as "const"
+    since it will not be changing in the LSM hook.
+    
+    Signed-off-by: Khadija Kamran <kamrankhadijadj@gmail.com>
+
+diff --git a/include/linux/lsm_hook_defs.h b/include/linux/lsm_hook_defs.h
+index 6bb55e61e8e8..f38491b77616 100644
+--- a/include/linux/lsm_hook_defs.h
++++ b/include/linux/lsm_hook_defs.h
+@@ -65,7 +65,7 @@ LSM_HOOK(void, LSM_RET_VOID, sb_free_mnt_opts, void *mnt_opts)
+ LSM_HOOK(int, 0, sb_eat_lsm_opts, char *orig, void **mnt_opts)
+ LSM_HOOK(int, 0, sb_mnt_opts_compat, struct super_block *sb, void *mnt_opts)
+ LSM_HOOK(int, 0, sb_remount, struct super_block *sb, void *mnt_opts)
+-LSM_HOOK(int, 0, sb_kern_mount, struct super_block *sb)
++LSM_HOOK(int, 0, sb_kern_mount, const struct super_block *sb)
+ LSM_HOOK(int, 0, sb_show_options, struct seq_file *m, struct super_block *sb)
+ LSM_HOOK(int, 0, sb_statfs, struct dentry *dentry)
+ LSM_HOOK(int, 0, sb_mount, const char *dev_name, const struct path *path,
+diff --git a/include/linux/security.h b/include/linux/security.h
+index e2734e9e44d5..38f3ae6f25c2 100644
+--- a/include/linux/security.h
++++ b/include/linux/security.h
+@@ -302,7 +302,7 @@ void security_free_mnt_opts(void **mnt_opts);
+ int security_sb_eat_lsm_opts(char *options, void **mnt_opts);
+ int security_sb_mnt_opts_compat(struct super_block *sb, void *mnt_opts);
+ int security_sb_remount(struct super_block *sb, void *mnt_opts);
+-int security_sb_kern_mount(struct super_block *sb);
++int security_sb_kern_mount(const struct super_block *sb);
+ int security_sb_show_options(struct seq_file *m, struct super_block *sb);
+ int security_sb_statfs(struct dentry *dentry);
+ int security_sb_mount(const char *dev_name, const struct path *path,
+diff --git a/security/security.c b/security/security.c
+index d5ff7ff45b77..5b21b4c61acb 100644
+--- a/security/security.c
++++ b/security/security.c
+@@ -1304,7 +1304,7 @@ EXPORT_SYMBOL(security_sb_remount);
+  *
+  * Return: Returns 0 if permission is granted.
+  */
+-int security_sb_kern_mount(struct super_block *sb)
++int security_sb_kern_mount(const struct super_block *sb)
+ {
+        return call_int_hook(sb_kern_mount, 0, sb);
+ }
+diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
+index 79b4890e9936..2708c5b5ecd7 100644
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -1886,7 +1886,7 @@ static inline int may_rename(struct inode *old_dir,
+ 
+ /* Check whether a task can perform a filesystem operation. */
+ static int superblock_has_perm(const struct cred *cred,
+-                              struct super_block *sb,
++                              const struct super_block *sb,
+                               u32 perms,
+                               struct common_audit_data *ad)
+ {
+@@ -2670,7 +2670,7 @@ static int selinux_sb_remount(struct super_block *sb, void *mnt_opts)
+        return -EINVAL;
+ }
+ 
+-static int selinux_sb_kern_mount(struct super_block *sb)
++static int selinux_sb_kern_mount(const struct super_block *sb)
+ {
+        const struct cred *cred = current_cred();
+        struct common_audit_data ad;
+```
