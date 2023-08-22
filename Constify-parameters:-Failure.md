@@ -51,3 +51,45 @@ security/security.c: In function ‘security_sb_free’:
 security/security.c:1232:24: error: assignment of member ‘s_security’ in read-only object
  1232 |         sb->s_security = NULL;
 ```
+## security_sb_delete()
+```
+In file included from ./include/linux/dcache.h:10,
+                 from security/landlock/fs.c:14:
+./include/linux/spinlock.h:388:53: note: expected ‘spinlock_t *’ {aka ‘struct spinlock *’} but argument is of type ‘const spinlock_t *’ {aka ‘const struct spinlock *’}
+  388 | static __always_inline void spin_unlock(spinlock_t *lock)
+      |                                         ~~~~~~~~~~~~^~~~
+security/landlock/fs.c:1017:35: warning: passing argument 1 of ‘spin_lock’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1017 |                         spin_lock(&sb->s_inode_list_lock);
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~
+In file included from ./include/linux/dcache.h:10,
+                 from security/landlock/fs.c:14:
+./include/linux/spinlock.h:348:51: note: expected ‘spinlock_t *’ {aka ‘struct spinlock *’} but argument is of type ‘const spinlock_t *’ {aka ‘const struct spinlock *’}
+  348 | static __always_inline void spin_lock(spinlock_t *lock)
+      |                                       ~~~~~~~~~~~~^~~~
+security/landlock/fs.c:1021:21: warning: passing argument 1 of ‘spin_unlock’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1021 |         spin_unlock(&sb->s_inode_list_lock);
+```
+## security_sb_free()
+
+## security_sb_eat_lsm_opts()
+```
+security/selinux/hooks.c:2527:22: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 2527 |         char *from = options;
+      |                      ^~~~~~~
+security/selinux/hooks.c:2528:20: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 2528 |         char *to = options;
+```
+
+## security_sb_mnt_opts_compat()
+```
+security/selinux/hooks.c: In function ‘selinux_add_opt’:
+security/selinux/hooks.c:944:41: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  944 |         struct selinux_mnt_opts *opts = *mnt_opts;
+```
+## security_sb_remount()
+```
+security/selinux/hooks.c: In function ‘selinux_sb_remount’:
+security/selinux/hooks.c:2633:41: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 2633 |         struct selinux_mnt_opts *opts = mnt_opts;
+```
+
